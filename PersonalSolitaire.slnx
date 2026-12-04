@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PersonalSolitaire.Core/PersonalSolitaire.Core.csproj" />
+    <Project Path="src/PersonalSolitaire/PersonalSolitaire.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PersonalSolitaire.Tests/PersonalSolitaire.Tests.csproj" />
+  </Folder>
+</Solution>
