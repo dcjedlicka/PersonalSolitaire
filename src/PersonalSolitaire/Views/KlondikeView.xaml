@@ -4,9 +4,52 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:PersonalSolitaire.ViewModels"
+             xmlns:controls="clr-namespace:PersonalSolitaire.Controls"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:KlondikeViewModel}"
              d:DesignWidth="1100" d:DesignHeight="720">
+    <UserControl.Resources>
+        <RadialGradientBrush x:Key="FeltBrush" Center="0.5,0.4" GradientOrigin="0.5,0.4" RadiusX="0.8" RadiusY="0.8">
+            <GradientStop Color="#FF2A8048" Offset="0" />
+            <GradientStop Color="#FF175A30" Offset="1" />
+        </RadialGradientBrush>
+
+        <!-- A card inside a pile, positioned by its offset. -->
+        <DataTemplate x:Key="CardTemplate" DataType="{x:Type vm:CardViewModel}">
+            <controls:CardControl Width="{x:Static vm:KlondikeLayout.CardWidth}"
+                                  Height="{x:Static vm:KlondikeLayout.CardHeight}"
+                                  Card="{Binding Card}" IsFaceUp="{Binding IsFaceUp}" />
+        </DataTemplate>
+
+        <!-- A pile: an outlined empty slot with a hint label, and its cards on top. -->
+        <DataTemplate x:Key="PileTemplate" DataType="{x:Type vm:PileViewModel}">
+            <Grid>
+                <Border Width="{x:Static vm:KlondikeLayout.CardWidth}"
+                        Height="{x:Static vm:KlondikeLayout.CardHeight}"
+                        VerticalAlignment="Top" HorizontalAlignment="Left"
+                        CornerRadius="8" BorderThickness="2"
+                        BorderBrush="#55FFFFFF" Background="#1A000000">
+                    <TextBlock Text="{Binding SlotLabel}" FontSize="40" FontWeight="SemiBold"
+                               Foreground="#55FFFFFF"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <ItemsControl ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource CardTemplate}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemContainerStyle>
+                        <Style TargetType="ContentPresenter">
+                            <Setter Property="Canvas.Left" Value="{Binding X}" />
+                            <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                        </Style>
+                    </ItemsControl.ItemContainerStyle>
+                </ItemsControl>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
     <DockPanel>
         <!-- Toolbar -->
         <DockPanel DockPanel.Dock="Top" Margin="12,10" LastChildFill="False">
@@ -18,13 +61,25 @@
                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
         </DockPanel>
 
-        <!-- Board placeholder: the real card layout arrives in phase 4. -->
-        <Border Background="#FF1E6B3A" CornerRadius="8" Margin="12,0,12,12" Padding="20">
-            <StackPanel>
-                <TextBlock Text="Board view coming in phase 4. Current deal:" Foreground="#CCFFFFFF" Margin="0,0,0,12" />
-                <TextBlock Text="{Binding BoardText}" Foreground="White"
-                           FontFamily="Cascadia Mono, Consolas" FontSize="14" />
-            </StackPanel>
+        <!-- Board: fixed logical size, scaled to fit the window. -->
+        <Border Background="{StaticResource FeltBrush}" CornerRadius="8" Margin="12,0,12,12">
+            <Viewbox Stretch="Uniform" Margin="8">
+                <ItemsControl ItemsSource="{Binding Piles}" ItemTemplate="{StaticResource PileTemplate}"
+                              Width="{Binding BoardWidth}" Height="{Binding BoardHeight}"
+                              Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemContainerStyle>
+                        <Style TargetType="ContentPresenter">
+                            <Setter Property="Canvas.Left" Value="{Binding X}" />
+                            <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                        </Style>
+                    </ItemsControl.ItemContainerStyle>
+                </ItemsControl>
+            </Viewbox>
         </Border>
     </DockPanel>
 </UserControl>
