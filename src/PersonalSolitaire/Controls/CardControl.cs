@@ -19,6 +19,11 @@ public sealed class CardControl : FrameworkElement
         nameof(IsFaceUp), typeof(bool), typeof(CardControl),
         new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    public static readonly DependencyProperty IsHighlightedProperty = DependencyProperty.Register(
+        nameof(IsHighlighted), typeof(bool), typeof(CardControl),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    private static readonly Pen HighlightPen = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0xFF, 0xC1, 0x07)), 3));
     private static readonly Brush FaceBrush = Frozen(new SolidColorBrush(Color.FromRgb(0xFD, 0xFD, 0xFB)));
     private static readonly Brush RedInk = Frozen(new SolidColorBrush(Color.FromRgb(0xC6, 0x28, 0x28)));
     private static readonly Brush BlackInk = Frozen(new SolidColorBrush(Color.FromRgb(0x1A, 0x1A, 0x1A)));
@@ -57,6 +62,13 @@ public sealed class CardControl : FrameworkElement
         set => SetValue(IsFaceUpProperty, value);
     }
 
+    /// <summary>Draws a gold outline, used to show the selected card(s).</summary>
+    public bool IsHighlighted
+    {
+        get => (bool)GetValue(IsHighlightedProperty);
+        set => SetValue(IsHighlightedProperty, value);
+    }
+
     protected override void OnRender(DrawingContext dc)
     {
         double w = ActualWidth;
@@ -72,8 +84,21 @@ public sealed class CardControl : FrameworkElement
         if (!IsFaceUp || Card is not { } card)
         {
             DrawBack(dc, outline, radius);
-            return;
         }
+        else
+        {
+            DrawFace(dc, card, outline, radius, w, h);
+        }
+
+        if (IsHighlighted)
+        {
+            var ring = new Rect(1.5, 1.5, w - 3, h - 3);
+            dc.DrawRoundedRectangle(null, HighlightPen, ring, radius, radius);
+        }
+    }
+
+    private void DrawFace(DrawingContext dc, Card card, Rect outline, double radius, double w, double h)
+    {
 
         double dip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         Brush ink = card.Color == CardColor.Red ? RedInk : BlackInk;

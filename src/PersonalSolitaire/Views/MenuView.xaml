@@ -107,6 +107,8 @@
                     <Run Text="options" />
                 </TextBlock>
                 <ContentControl Content="{Binding SelectedTile}" Focusable="False" />
+                <TextBlock Text="{Binding SelectedTile.StatisticsText}" TextWrapping="Wrap" Margin="0,12,0,0"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             </StackPanel>
         </Border>
 

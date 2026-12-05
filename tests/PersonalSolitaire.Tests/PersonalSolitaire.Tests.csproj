@@ -1,7 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <!-- Windows + WPF so the app's view models can be tested too. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
@@ -20,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PersonalSolitaire.Core\PersonalSolitaire.Core.csproj" />
+    <ProjectReference Include="..\..\src\PersonalSolitaire\PersonalSolitaire.csproj" />
   </ItemGroup>
 
 </Project>

@@ -16,6 +16,9 @@ public abstract class GameTileViewModel(GameDefinition definition) : ObservableO
 
     public string Description => Definition.Description;
 
+    /// <summary>A one-line summary of your results with the current options. Empty if not tracked.</summary>
+    public virtual string StatisticsText => "";
+
     /// <summary>Creates the game screen using the options currently chosen on this tile.</summary>
     public abstract ObservableObject CreateGame(INavigator navigator);
 }

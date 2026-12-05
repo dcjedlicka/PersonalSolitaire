@@ -7,21 +7,63 @@
              xmlns:controls="clr-namespace:PersonalSolitaire.Controls"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:KlondikeViewModel}"
-             d:DesignWidth="1100" d:DesignHeight="720">
+             d:DesignWidth="1100" d:DesignHeight="720"
+             Focusable="True" FocusVisualStyle="{x:Null}"
+             Loaded="OnLoaded">
+    <UserControl.InputBindings>
+        <KeyBinding Key="Z" Modifiers="Ctrl" Command="{Binding UndoCommand}" />
+        <KeyBinding Key="F2" Command="{Binding NewGameCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding ClearSelectionCommand}" />
+        <KeyBinding Key="H" Command="{Binding HintCommand}" />
+    </UserControl.InputBindings>
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
         <RadialGradientBrush x:Key="FeltBrush" Center="0.5,0.4" GradientOrigin="0.5,0.4" RadiusX="0.8" RadiusY="0.8">
             <GradientStop Color="#FF2A8048" Offset="0" />
             <GradientStop Color="#FF175A30" Offset="1" />
         </RadialGradientBrush>
 
-        <!-- A card inside a pile, positioned by its offset. -->
+        <SolidColorBrush x:Key="HighlightBrush" Color="#FFFFC107" />
+
+        <!-- One card. Hidden (leaving a gap) while it is being dragged. -->
         <DataTemplate x:Key="CardTemplate" DataType="{x:Type vm:CardViewModel}">
             <controls:CardControl Width="{x:Static vm:KlondikeLayout.CardWidth}"
                                   Height="{x:Static vm:KlondikeLayout.CardHeight}"
-                                  Card="{Binding Card}" IsFaceUp="{Binding IsFaceUp}" />
+                                  Card="{Binding Card}" IsFaceUp="{Binding IsFaceUp}"
+                                  IsHighlighted="{Binding IsSelected}">
+                <controls:CardControl.Style>
+                    <Style TargetType="controls:CardControl">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsHidden}" Value="True">
+                                <Setter Property="Visibility" Value="Hidden" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </controls:CardControl.Style>
+            </controls:CardControl>
         </DataTemplate>
 
-        <!-- A pile: an outlined empty slot with a hint label, and its cards on top. -->
+        <Style x:Key="CanvasItemStyle" TargetType="ContentPresenter">
+            <Setter Property="Canvas.Left" Value="{Binding X}" />
+            <Setter Property="Canvas.Top" Value="{Binding Y}" />
+        </Style>
+
+        <!-- Piles: drawn in ZIndex order, so the pile that just received cards is on top while they slide in. -->
+        <Style x:Key="PileItemStyle" TargetType="ContentPresenter" BasedOn="{StaticResource CanvasItemStyle}">
+            <Setter Property="Panel.ZIndex" Value="{Binding ZIndex}" />
+        </Style>
+
+        <!-- Cards in piles: OnCardLoaded slides a card in from where it was before the move. -->
+        <Style x:Key="CardItemStyle" TargetType="ContentPresenter" BasedOn="{StaticResource CanvasItemStyle}">
+            <EventSetter Event="Loaded" Handler="OnCardLoaded" />
+        </Style>
+
+        <ItemsPanelTemplate x:Key="CanvasPanel">
+            <Canvas />
+        </ItemsPanelTemplate>
+
+        <!-- A pile: an outlined empty slot with a hint label, its cards, and a gold outline when it is the drop target. -->
         <DataTemplate x:Key="PileTemplate" DataType="{x:Type vm:PileViewModel}">
             <Grid>
                 <Border Width="{x:Static vm:KlondikeLayout.CardWidth}"
@@ -33,19 +75,14 @@
                                Foreground="#55FFFFFF"
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <ItemsControl ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource CardTemplate}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <Canvas />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemContainerStyle>
-                        <Style TargetType="ContentPresenter">
-                            <Setter Property="Canvas.Left" Value="{Binding X}" />
-                            <Setter Property="Canvas.Top" Value="{Binding Y}" />
-                        </Style>
-                    </ItemsControl.ItemContainerStyle>
-                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource CardTemplate}"
+                              ItemsPanel="{StaticResource CanvasPanel}"
+                              ItemContainerStyle="{StaticResource CardItemStyle}" />
+                <Border Width="{Binding Width}" Height="{Binding Height}"
+                        VerticalAlignment="Top" HorizontalAlignment="Left"
+                        CornerRadius="8" BorderThickness="4"
+                        BorderBrush="{StaticResource HighlightBrush}" IsHitTestVisible="False"
+                        Visibility="{Binding IsDropTarget, Converter={StaticResource BoolToVisibility}}" />
             </Grid>
         </DataTemplate>
     </UserControl.Resources>
@@ -54,32 +91,107 @@
         <!-- Toolbar -->
         <DockPanel DockPanel.Dock="Top" Margin="12,10" LastChildFill="False">
             <Button DockPanel.Dock="Left" Content="‹ Menu" Command="{Binding BackToMenuCommand}" Margin="0,0,8,0" />
-            <Button DockPanel.Dock="Left" Content="New game" Command="{Binding NewGameCommand}" />
+            <Button DockPanel.Dock="Left" Content="New game" Command="{Binding NewGameCommand}"
+                    ToolTip="Deal a new game (F2)" Margin="0,0,8,0" />
+            <Button DockPanel.Dock="Left" Content="Restart" Command="{Binding RestartCommand}"
+                    ToolTip="Play this deal again from the start" Margin="0,0,8,0" />
+            <Button DockPanel.Dock="Left" Content="Undo" Command="{Binding UndoCommand}"
+                    ToolTip="Undo the last move (Ctrl+Z)" Margin="0,0,8,0" />
+            <Button DockPanel.Dock="Left" Content="Hint" Command="{Binding HintCommand}"
+                    ToolTip="Show a good move (H)" Margin="0,0,8,0" />
+            <Button DockPanel.Dock="Left" Content="Auto-finish" Command="{Binding AutoFinishCommand}"
+                    Style="{DynamicResource AccentButtonStyle}"
+                    ToolTip="Every card is face up: play the rest to the foundations"
+                    Visibility="{Binding CanAutoFinish, Converter={StaticResource BoolToVisibility}}" />
             <TextBlock DockPanel.Dock="Left" Text="{Binding Title}" FontSize="16" FontWeight="SemiBold"
                        VerticalAlignment="Center" Margin="16,0,0,0" />
             <TextBlock DockPanel.Dock="Right" Text="{Binding DealText}" VerticalAlignment="Center"
                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
         </DockPanel>
 
-        <!-- Board: fixed logical size, scaled to fit the window. -->
-        <Border Background="{StaticResource FeltBrush}" CornerRadius="8" Margin="12,0,12,12">
-            <Viewbox Stretch="Uniform" Margin="8">
-                <ItemsControl ItemsSource="{Binding Piles}" ItemTemplate="{StaticResource PileTemplate}"
-                              Width="{Binding BoardWidth}" Height="{Binding BoardHeight}"
-                              Focusable="False">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <Canvas />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemContainerStyle>
-                        <Style TargetType="ContentPresenter">
-                            <Setter Property="Canvas.Left" Value="{Binding X}" />
-                            <Setter Property="Canvas.Top" Value="{Binding Y}" />
-                        </Style>
-                    </ItemsControl.ItemContainerStyle>
-                </ItemsControl>
-            </Viewbox>
-        </Border>
+        <!-- Status bar -->
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="16,0,16,10">
+            <StackPanel.Resources>
+                <Style TargetType="TextBlock">
+                    <Setter Property="FontSize" Value="14" />
+                    <Setter Property="Margin" Value="0,0,28,0" />
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                </Style>
+            </StackPanel.Resources>
+            <TextBlock Visibility="{Binding ShowScore, Converter={StaticResource BoolToVisibility}}">
+                <Run Text="Score:" /> <Run Text="{Binding Score, Mode=OneWay}" FontWeight="SemiBold" />
+            </TextBlock>
+            <TextBlock>
+                <Run Text="Moves:" /> <Run Text="{Binding MoveCount, Mode=OneWay}" FontWeight="SemiBold" />
+            </TextBlock>
+            <TextBlock>
+                <Run Text="Time:" /> <Run Text="{Binding ElapsedText, Mode=OneWay}" FontWeight="SemiBold" />
+            </TextBlock>
+            <TextBlock Text="Solved!" FontWeight="SemiBold" Foreground="{StaticResource HighlightBrush}"
+                       Visibility="{Binding IsWon, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock Text="{Binding StatusMessage}" FontWeight="SemiBold" Foreground="{StaticResource HighlightBrush}" />
+        </StackPanel>
+
+        <Grid Margin="12,0,12,8">
+            <!-- Board: fixed logical size, scaled to fit the window. All mouse input goes through the handlers in code-behind. -->
+            <Border x:Name="BoardSurface" Background="{StaticResource FeltBrush}" CornerRadius="8"
+                    MouseLeftButtonDown="OnBoardMouseDown"
+                    MouseMove="OnBoardMouseMove"
+                    MouseLeftButtonUp="OnBoardMouseUp"
+                    LostMouseCapture="OnBoardLostMouseCapture">
+                <Viewbox Stretch="Uniform" Margin="8">
+                    <Grid Width="{Binding BoardWidth}" Height="{Binding BoardHeight}">
+                        <ItemsControl x:Name="Board" ItemsSource="{Binding Piles}"
+                                      ItemTemplate="{StaticResource PileTemplate}"
+                                      ItemsPanel="{StaticResource CanvasPanel}"
+                                      ItemContainerStyle="{StaticResource PileItemStyle}"
+                                      Focusable="False" />
+
+                        <!-- Drag layer: the picked-up cards, following the mouse. -->
+                        <ItemsControl ItemsSource="{Binding DragCards}"
+                                      ItemTemplate="{StaticResource CardTemplate}"
+                                      ItemsPanel="{StaticResource CanvasPanel}"
+                                      ItemContainerStyle="{StaticResource CanvasItemStyle}"
+                                      IsHitTestVisible="False" Focusable="False">
+                            <ItemsControl.RenderTransform>
+                                <TranslateTransform X="{Binding DragOffsetX}" Y="{Binding DragOffsetY}" />
+                            </ItemsControl.RenderTransform>
+                            <ItemsControl.Effect>
+                                <DropShadowEffect BlurRadius="14" ShadowDepth="6" Opacity="0.45" />
+                            </ItemsControl.Effect>
+                        </ItemsControl>
+                    </Grid>
+                </Viewbox>
+            </Border>
+
+            <!-- Win overlay -->
+            <Border CornerRadius="8" Background="#99000000"
+                    Visibility="{Binding IsWon, Converter={StaticResource BoolToVisibility}}">
+                <Border HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Padding="36,28" CornerRadius="12" Background="#FFFDFDFB"
+                        BorderBrush="{StaticResource HighlightBrush}" BorderThickness="2">
+                    <StackPanel>
+                        <TextBlock Text="You won!" FontSize="34" FontWeight="SemiBold" Foreground="#FF1A1A1A"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock FontSize="16" Foreground="#FF404040" Margin="0,12,0,0" HorizontalAlignment="Center">
+                            <Run Text="{Binding MoveCount, Mode=OneWay}" /><Run Text=" moves in " /><Run Text="{Binding ElapsedText, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock FontSize="16" Foreground="#FF404040" Margin="0,4,0,0" HorizontalAlignment="Center"
+                                   Visibility="{Binding ShowScore, Converter={StaticResource BoolToVisibility}}">
+                            <Run Text="Score: " /><Run Text="{Binding Score, Mode=OneWay}" FontWeight="SemiBold" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding WinNote}" FontSize="16" FontWeight="SemiBold" Foreground="#FFB07A00"
+                                   Margin="0,10,0,0" HorizontalAlignment="Center"
+                                   Visibility="{Binding HasWinNote, Converter={StaticResource BoolToVisibility}}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0">
+                            <Button Content="Play again" Width="130" Margin="0,0,10,0"
+                                    Style="{DynamicResource AccentButtonStyle}"
+                                    Command="{Binding NewGameCommand}" />
+                            <Button Content="Menu" Width="130" Command="{Binding BackToMenuCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Border>
+        </Grid>
     </DockPanel>
 </UserControl>

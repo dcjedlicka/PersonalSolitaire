@@ -1,4 +1,5 @@
 using PersonalSolitaire.Core.Games;
+using PersonalSolitaire.Services;
 
 namespace PersonalSolitaire.ViewModels;
 
@@ -8,16 +9,16 @@ namespace PersonalSolitaire.ViewModels;
 /// </summary>
 public static class GameTiles
 {
-    private static readonly Dictionary<string, Func<GameTileViewModel>> Factories = new()
+    private static readonly Dictionary<string, Func<AppServices?, GameTileViewModel>> Factories = new()
     {
-        [GameCatalog.Klondike.Id] = () => new KlondikeTileViewModel(),
+        [GameCatalog.Klondike.Id] = services => new KlondikeTileViewModel(services),
     };
 
     /// <summary>One tile per catalog game that has a screen, in catalog order.</summary>
-    public static IReadOnlyList<GameTileViewModel> CreateAll() =>
+    public static IReadOnlyList<GameTileViewModel> CreateAll(AppServices? services = null) =>
     [
         .. GameCatalog.All
             .Where(d => Factories.ContainsKey(d.Id))
-            .Select(d => Factories[d.Id]()),
+            .Select(d => Factories[d.Id](services)),
     ];
 }
