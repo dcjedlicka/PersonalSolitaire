@@ -22,6 +22,24 @@
             </StackPanel>
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type vm:FreeCellTileViewModel}">
+            <StackPanel>
+                <CheckBox Content="Auto-play safe cards to the foundations" IsChecked="{Binding AutoPlay}" />
+                <TextBlock Text="Moves a card home once no other card could still need it."
+                           Margin="28,2,0,0" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:SpiderTileViewModel}">
+            <StackPanel>
+                <TextBlock Text="Suits" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <RadioButton GroupName="SpiderSuits" Content="1 suit (beginner)" IsChecked="{Binding OneSuit}" />
+                <RadioButton GroupName="SpiderSuits" Content="2 suits (intermediate)" IsChecked="{Binding TwoSuits}" Margin="0,4,0,0" />
+                <RadioButton GroupName="SpiderSuits" Content="4 suits (expert)" IsChecked="{Binding FourSuits}" Margin="0,4,0,0" />
+            </StackPanel>
+        </DataTemplate>
+
         <!-- A small fan of three cards, used as each game's tile icon. -->
         <ControlTemplate x:Key="CardFanIcon">
             <Canvas Width="64" Height="60">
@@ -51,7 +69,10 @@
         </ControlTemplate>
     </UserControl.Resources>
 
-    <Grid MaxWidth="960" Margin="40,32">
+    <!-- Scrolls when the window is too short for everything; otherwise fills it, so the buttons sit at the bottom. -->
+    <ScrollViewer x:Name="MenuScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
+    <Border Padding="40,32" MinHeight="{Binding ViewportHeight, ElementName=MenuScroll}">
+    <Grid MaxWidth="960">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -82,7 +103,8 @@
             </ListBox.ItemsPanel>
             <ListBox.ItemTemplate>
                 <DataTemplate DataType="{x:Type vm:GameTileViewModel}">
-                    <Grid Width="280" Margin="8">
+                    <!-- Narrow enough that three tiles fit on one row at the menu's maximum width. -->
+                    <Grid Width="264" Margin="8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -119,4 +141,6 @@
                     Command="{Binding PlayCommand}" />
         </DockPanel>
     </Grid>
+    </Border>
+    </ScrollViewer>
 </UserControl>

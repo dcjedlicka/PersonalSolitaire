@@ -10,16 +10,13 @@ public static class KlondikeRules
     public const int TableauCount = 7;
 
     /// <summary>Foundations build up by suit: an Ace on an empty foundation, then the next rank of the same suit.</summary>
-    public static bool CanPlaceOnFoundation(Card card, Card? top) =>
-        top is not { } t
-            ? card.Rank == Rank.Ace
-            : card.Suit == t.Suit && card.Rank == t.Rank + 1;
+    public static bool CanPlaceOnFoundation(Card card, Card? top) => StandardRules.CanPlaceOnFoundation(card, top);
 
     /// <summary>Tableau columns build down in alternating colors; only a King may start an empty column.</summary>
     public static bool CanPlaceOnTableau(Card card, Card? top) =>
         top is not { } t
             ? card.Rank == Rank.King
-            : card.Color != t.Color && card.Rank == t.Rank - 1;
+            : StandardRules.BuildsDownAlternating(card, t);
 
     /// <summary>
     /// Whether the cards from <paramref name="start"/> to the top are all face up and form a

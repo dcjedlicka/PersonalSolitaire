@@ -1,5 +1,7 @@
 # Personal Solitaire: Menu and Klondike Plan
 
+> **Status: complete.** All seven phases are built. This is the original design and is kept for history; some details changed during implementation (for example `Navigator` instead of `NavigationService`, catalog entries without factories). See [CLAUDE.md](../CLAUDE.md) for the current architecture.
+
 ## Goals
 - A main menu that lists solitaire variants. Klondike is the first; others plug in later without changes to the shell.
 - All game logic lives in `PersonalSolitaire.Core` (no WPF references) and is unit-tested.

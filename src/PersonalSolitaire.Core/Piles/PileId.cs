@@ -11,6 +11,8 @@ public readonly record struct PileId(PileKind Kind, int Index = 0)
 
     public static PileId Tableau(int index) => new(PileKind.Tableau, index);
 
+    public static PileId Cell(int index) => new(PileKind.Cell, index);
+
     /// <summary>"Stock", "Waste", or a one-based label such as "Tableau 3".</summary>
     public override string ToString() =>
         Kind is PileKind.Stock or PileKind.Waste ? Kind.ToString() : $"{Kind} {Index + 1}";

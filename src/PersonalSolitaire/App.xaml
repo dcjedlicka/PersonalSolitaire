@@ -9,8 +9,15 @@
         <DataTemplate DataType="{x:Type vm:MenuViewModel}">
             <views:MenuView />
         </DataTemplate>
+        <!-- Every game uses the shared board view. -->
         <DataTemplate DataType="{x:Type vm:KlondikeViewModel}">
-            <views:KlondikeView />
+            <views:CardGameView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:FreeCellViewModel}">
+            <views:CardGameView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SpiderViewModel}">
+            <views:CardGameView />
         </DataTemplate>
     </Application.Resources>
 </Application>

@@ -30,6 +30,12 @@ public interface ISolitaireGame
     /// <summary>Returns the pile with this id. Throws if the game has no such pile.</summary>
     Pile GetPile(PileId id);
 
+    /// <summary>
+    /// Whether the card at <paramref name="index"/> in <paramref name="pile"/>, together with every card
+    /// on top of it, may be picked up (selected or dragged).
+    /// </summary>
+    bool CanPickUp(PileId pile, int index);
+
     /// <summary>Whether the top <paramref name="cardCount"/> cards of <paramref name="from"/> may move onto <paramref name="to"/>.</summary>
     bool CanMove(PileId from, int cardCount, PileId to);
 
@@ -47,6 +53,12 @@ public interface ISolitaireGame
 
     /// <summary>Every legal card move in the current position. Pile activations (stock draws) are not included.</summary>
     IEnumerable<Move> GetLegalMoves();
+
+    /// <summary>The most useful thing to do next, or null if nothing useful is left.</summary>
+    Hint? GetHint();
+
+    /// <summary>True when the game is not won and no useful move can ever be made from here.</summary>
+    bool IsStuck { get; }
 
     /// <summary>Plays one card to a foundation as part of auto-complete. Returns false when no such move exists.</summary>
     bool AutoCompleteStep();

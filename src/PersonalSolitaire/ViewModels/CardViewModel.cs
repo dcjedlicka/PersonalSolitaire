@@ -11,7 +11,9 @@ namespace PersonalSolitaire.ViewModels;
 /// <param name="IsHidden">Being dragged: the pile leaves a gap while the drag layer draws the card under the mouse.</param>
 /// <param name="FromX">When the card has just moved: how far left/right of its new spot it was, so the view can slide it in.</param>
 /// <param name="FromY">As <paramref name="FromX"/>, vertically.</param>
-/// <param name="AnimationDelay">How long to wait before sliding (used to stagger the deal).</param>
+/// <param name="AnimationDelay">How long to wait before sliding (used to stagger the deal and cards arriving on foundations).</param>
+/// <param name="IsBeingDealt">Part of a deal animation: stay invisible until <paramref name="AnimationDelay"/> has passed,
+/// rather than sitting face up on the deal origin. Other delayed cards wait visibly where they were.</param>
 public sealed record CardViewModel(
     Card Card,
     bool IsFaceUp,
@@ -23,7 +25,8 @@ public sealed record CardViewModel(
     bool IsHidden = false,
     double FromX = 0,
     double FromY = 0,
-    TimeSpan AnimationDelay = default)
+    TimeSpan AnimationDelay = default,
+    bool IsBeingDealt = false)
 {
     public bool IsMoving => FromX != 0 || FromY != 0;
 }

@@ -8,6 +8,12 @@ public sealed class AppSettings
 
     public bool KlondikeDrawThree { get; set; }
 
+    /// <summary>FreeCell's safe auto-play. On unless turned off; older settings files without it get the default.</summary>
+    public bool FreeCellAutoPlay { get; set; } = true;
+
+    /// <summary>Spider's suit count: 1, 2 or 4. Missing gives 1; other values are treated as 1 where read.</summary>
+    public int SpiderSuitCount { get; set; } = 1;
+
     public WindowPlacement? Window { get; set; }
 }
 

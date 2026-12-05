@@ -94,6 +94,35 @@ public sealed class KlondikeGame : ISolitaireGame
             ? pile
             : throw new ArgumentOutOfRangeException(nameof(id), id, "Klondike has no such pile.");
 
+    /// <summary>A valid face-up run from a column, or the top card of the waste or a foundation.</summary>
+    public bool CanPickUp(PileId pile, int index)
+    {
+        if (!TryGetPile(pile, out var source) || index < 0 || index >= source.Count)
+        {
+            return false;
+        }
+
+        return pile.Kind switch
+        {
+            PileKind.Tableau => KlondikeRules.IsMovableRun(source.Cards, index),
+            PileKind.Waste or PileKind.Foundation => source.Cards[index].IsFaceUp && index == source.Count - 1,
+            _ => false,
+        };
+    }
+
+    /// <summary>The best card move, or drawing from the stock when no card move is useful.</summary>
+    public Hint? GetHint()
+    {
+        if (KlondikeHints.FindBestMove(this) is { } move)
+        {
+            return Hint.ForMove(move);
+        }
+
+        return CanActivate(PileId.Stock) ? Hint.ForActivate(PileId.Stock) : null;
+    }
+
+    public bool IsStuck => KlondikeHints.IsStuck(this);
+
     public bool CanMove(PileId from, int cardCount, PileId to)
     {
         if (from == to || cardCount < 1)

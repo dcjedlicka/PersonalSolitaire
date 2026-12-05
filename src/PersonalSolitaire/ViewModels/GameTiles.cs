@@ -12,6 +12,8 @@ public static class GameTiles
     private static readonly Dictionary<string, Func<AppServices?, GameTileViewModel>> Factories = new()
     {
         [GameCatalog.Klondike.Id] = services => new KlondikeTileViewModel(services),
+        [GameCatalog.FreeCell.Id] = services => new FreeCellTileViewModel(services),
+        [GameCatalog.Spider.Id] = services => new SpiderTileViewModel(services),
     };
 
     /// <summary>One tile per catalog game that has a screen, in catalog order.</summary>

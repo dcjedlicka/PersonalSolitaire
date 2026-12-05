@@ -1,4 +1,5 @@
-<UserControl x:Class="PersonalSolitaire.Views.KlondikeView"
+<!-- The game screen shared by every variant: toolbar, board, drag layer, status bar and win overlay. -->
+<UserControl x:Class="PersonalSolitaire.Views.CardGameView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -6,7 +7,7 @@
              xmlns:vm="clr-namespace:PersonalSolitaire.ViewModels"
              xmlns:controls="clr-namespace:PersonalSolitaire.Controls"
              mc:Ignorable="d"
-             d:DataContext="{d:DesignInstance Type=vm:KlondikeViewModel}"
+             d:DataContext="{d:DesignInstance Type=vm:CardGameViewModel}"
              d:DesignWidth="1100" d:DesignHeight="720"
              Focusable="True" FocusVisualStyle="{x:Null}"
              Loaded="OnLoaded">
@@ -28,8 +29,8 @@
 
         <!-- One card. Hidden (leaving a gap) while it is being dragged. -->
         <DataTemplate x:Key="CardTemplate" DataType="{x:Type vm:CardViewModel}">
-            <controls:CardControl Width="{x:Static vm:KlondikeLayout.CardWidth}"
-                                  Height="{x:Static vm:KlondikeLayout.CardHeight}"
+            <controls:CardControl Width="{x:Static vm:CardMetrics.CardWidth}"
+                                  Height="{x:Static vm:CardMetrics.CardHeight}"
                                   Card="{Binding Card}" IsFaceUp="{Binding IsFaceUp}"
                                   IsHighlighted="{Binding IsSelected}">
                 <controls:CardControl.Style>
@@ -66,8 +67,8 @@
         <!-- A pile: an outlined empty slot with a hint label, its cards, and a gold outline when it is the drop target. -->
         <DataTemplate x:Key="PileTemplate" DataType="{x:Type vm:PileViewModel}">
             <Grid>
-                <Border Width="{x:Static vm:KlondikeLayout.CardWidth}"
-                        Height="{x:Static vm:KlondikeLayout.CardHeight}"
+                <Border Width="{x:Static vm:CardMetrics.CardWidth}"
+                        Height="{x:Static vm:CardMetrics.CardHeight}"
                         VerticalAlignment="Top" HorizontalAlignment="Left"
                         CornerRadius="8" BorderThickness="2"
                         BorderBrush="#55FFFFFF" Background="#1A000000">
@@ -101,7 +102,7 @@
                     ToolTip="Show a good move (H)" Margin="0,0,8,0" />
             <Button DockPanel.Dock="Left" Content="Auto-finish" Command="{Binding AutoFinishCommand}"
                     Style="{DynamicResource AccentButtonStyle}"
-                    ToolTip="Every card is face up: play the rest to the foundations"
+                    ToolTip="Play the rest of the cards to the foundations"
                     Visibility="{Binding CanAutoFinish, Converter={StaticResource BoolToVisibility}}" />
             <TextBlock DockPanel.Dock="Left" Text="{Binding Title}" FontSize="16" FontWeight="SemiBold"
                        VerticalAlignment="Center" Margin="16,0,0,0" />
@@ -127,6 +128,7 @@
             <TextBlock>
                 <Run Text="Time:" /> <Run Text="{Binding ElapsedText, Mode=OneWay}" FontWeight="SemiBold" />
             </TextBlock>
+            <TextBlock Text="{Binding InfoText}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             <TextBlock Text="Solved!" FontWeight="SemiBold" Foreground="{StaticResource HighlightBrush}"
                        Visibility="{Binding IsWon, Converter={StaticResource BoolToVisibility}}" />
             <TextBlock Text="{Binding StatusMessage}" FontWeight="SemiBold" Foreground="{StaticResource HighlightBrush}" />

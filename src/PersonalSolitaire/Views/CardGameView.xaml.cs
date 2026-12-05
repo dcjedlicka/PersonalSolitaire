@@ -11,19 +11,19 @@ namespace PersonalSolitaire.Views;
 /// Turns mouse input on the board into view-model calls. A press on a card becomes a drag once the
 /// mouse moves far enough; otherwise releasing it is a click. All game rules stay in the view model.
 /// </summary>
-public partial class KlondikeView : UserControl
+public partial class CardGameView : UserControl
 {
     private static readonly TimeSpan MoveDuration = TimeSpan.FromMilliseconds(160);
 
     private PendingPress? _press;
     private bool _dragging;
 
-    public KlondikeView()
+    public CardGameView()
     {
         InitializeComponent();
     }
 
-    private KlondikeViewModel? ViewModel => DataContext as KlondikeViewModel;
+    private CardGameViewModel? ViewModel => DataContext as CardGameViewModel;
 
     /// <summary>Take keyboard focus so the shortcuts (Ctrl+Z, F2, Esc, H) work straight away.</summary>
     private void OnLoaded(object sender, RoutedEventArgs e) => Focus();
@@ -42,9 +42,13 @@ public partial class KlondikeView : UserControl
         var shift = new TranslateTransform(card.FromX, card.FromY);
         presenter.RenderTransform = shift;
 
-        if (card.AnimationDelay > TimeSpan.Zero)
+        if (card.IsBeingDealt && card.AnimationDelay > TimeSpan.Zero)
         {
-            // Waiting its turn in the deal: stay invisible rather than sit face up on the stock.
+            // Waiting its turn in the deal: stay invisible rather than sit face up on the stock. Before an
+            // animation's BeginTime the property shows its base value, so the base value itself must be 0;
+            // the animation then holds 1 once it has run. (Refresh makes a new element for every card, so
+            // this never carries over to a later state.)
+            presenter.Opacity = 0;
             presenter.BeginAnimation(OpacityProperty,
                 new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(1))) { BeginTime = card.AnimationDelay });
         }

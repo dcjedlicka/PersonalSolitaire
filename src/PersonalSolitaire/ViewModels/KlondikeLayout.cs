@@ -5,13 +5,14 @@ using PersonalSolitaire.Core.Piles;
 namespace PersonalSolitaire.ViewModels;
 
 /// <summary>
-/// Where Klondike piles and cards go on the board, in logical units. The view draws the board at
-/// this fixed size inside a Viewbox, so it scales with the window.
+/// Where Klondike piles and cards go on the board, in logical units. The static members describe the
+/// fixed geometry; an instance adds the draw count (for the Draw 3 waste fan) to serve as the board's
+/// <see cref="IBoardLayout"/>.
 /// </summary>
-public static class KlondikeLayout
+public sealed class KlondikeLayout(int drawCount) : IBoardLayout
 {
-    public const double CardWidth = 100;
-    public const double CardHeight = 140;
+    public const double CardWidth = CardMetrics.CardWidth;
+    public const double CardHeight = CardMetrics.CardHeight;
     public const double Gap = 20;
     public const double Margin = 20;
     public const double RowGap = 30;
@@ -19,9 +20,9 @@ public static class KlondikeLayout
     /// <summary>Fits typical columns at full spacing; the longest possible column (6 down + 12 up) squeezes to fit.</summary>
     public const double BoardHeight = 640;
 
-    public const double FaceDownOffset = 12;
-    public const double FaceUpOffset = 28;
-    public const double MinFaceUpOffset = 12;
+    public const double FaceDownOffset = CardMetrics.FaceDownOffset;
+    public const double FaceUpOffset = CardMetrics.FaceUpOffset;
+    public const double MinFaceUpOffset = CardMetrics.MinFaceUpOffset;
     public const double WasteFanOffset = 22;
 
     public const double TopRowY = Margin;
@@ -35,6 +36,12 @@ public static class KlondikeLayout
         .. Enumerable.Range(0, KlondikeRules.FoundationCount).Select(PileId.Foundation),
         .. Enumerable.Range(0, KlondikeRules.TableauCount).Select(PileId.Tableau),
     ];
+
+    double IBoardLayout.BoardWidth => BoardWidth;
+
+    double IBoardLayout.BoardHeight => BoardHeight;
+
+    IReadOnlyList<PileId> IBoardLayout.AllPiles => AllPiles;
 
     public static double ColumnX(int column) => Margin + column * (CardWidth + Gap);
 
@@ -51,54 +58,14 @@ public static class KlondikeLayout
     /// <summary>Each card's offset from its pile's corner, bottom card first.</summary>
     public static Point[] CardOffsets(Pile pile, int drawCount) => pile.Id.Kind switch
     {
-        PileKind.Tableau => TableauOffsets(pile),
+        PileKind.Tableau => CardMetrics.FanDown(pile.Cards, BoardHeight - Margin - TableauY - CardHeight),
         PileKind.Waste when drawCount > 1 => WasteFanOffsets(pile.Count, drawCount),
         _ => new Point[pile.Count],
     };
 
-    /// <summary>
-    /// Fans a column downward: a tight step after face-down cards, a wider one after face-up cards.
-    /// If a long column would run off the board, the face-up step shrinks to fit.
-    /// </summary>
-    private static Point[] TableauOffsets(Pile pile)
-    {
-        var cards = pile.Cards;
-        var offsets = new Point[cards.Count];
-        if (cards.Count == 0)
-        {
-            return offsets;
-        }
+    Point IBoardLayout.PilePosition(PileId id) => PilePosition(id);
 
-        int faceDownSteps = 0;
-        int faceUpSteps = 0;
-        for (int i = 0; i < cards.Count - 1; i++)
-        {
-            if (cards[i].IsFaceUp)
-            {
-                faceUpSteps++;
-            }
-            else
-            {
-                faceDownSteps++;
-            }
-        }
-
-        double available = BoardHeight - Margin - TableauY - CardHeight;
-        double faceUpStep = FaceUpOffset;
-        if (faceUpSteps > 0 && faceDownSteps * FaceDownOffset + faceUpSteps * FaceUpOffset > available)
-        {
-            faceUpStep = Math.Max(MinFaceUpOffset, (available - faceDownSteps * FaceDownOffset) / faceUpSteps);
-        }
-
-        double y = 0;
-        for (int i = 0; i < cards.Count; i++)
-        {
-            offsets[i] = new Point(0, y);
-            y += cards[i].IsFaceUp ? faceUpStep : FaceDownOffset;
-        }
-
-        return offsets;
-    }
+    Point[] IBoardLayout.CardOffsets(Pile pile) => CardOffsets(pile, drawCount);
 
     /// <summary>In Draw 3, the top three waste cards fan to the right; the rest stack underneath.</summary>
     private static Point[] WasteFanOffsets(int count, int drawCount)

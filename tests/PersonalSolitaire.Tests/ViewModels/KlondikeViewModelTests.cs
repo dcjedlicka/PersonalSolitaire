@@ -174,7 +174,7 @@ public class KlondikeViewModelTests
     public void Restart_redeals_the_same_seed_and_resets_the_counters()
     {
         var vm = new KlondikeViewModel(new Navigator(), new KlondikeGame(seed: 77));
-        string dealt = vm.Game.ToString();
+        string? dealt = vm.Game.ToString();
         vm.ClickCard(CardAt(vm, PileId.Stock, 23));
         Assert.Equal(1, vm.MoveCount);
 

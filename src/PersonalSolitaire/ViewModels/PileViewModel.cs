@@ -23,11 +23,11 @@ public sealed partial class PileViewModel : ObservableObject
 
     /// <summary>Width of the area the pile covers, including fanned cards.</summary>
     [ObservableProperty]
-    public partial double Width { get; private set; } = KlondikeLayout.CardWidth;
+    public partial double Width { get; private set; } = CardMetrics.CardWidth;
 
     /// <summary>Height of the area the pile covers, including fanned cards.</summary>
     [ObservableProperty]
-    public partial double Height { get; private set; } = KlondikeLayout.CardHeight;
+    public partial double Height { get; private set; } = CardMetrics.CardHeight;
 
     public Rect Bounds => new(X, Y, Width, Height);
 
@@ -49,13 +49,13 @@ public sealed partial class PileViewModel : ObservableObject
     public void SetCards(IReadOnlyList<CardViewModel> cards)
     {
         Cards.Clear();
-        double width = KlondikeLayout.CardWidth;
-        double height = KlondikeLayout.CardHeight;
+        double width = CardMetrics.CardWidth;
+        double height = CardMetrics.CardHeight;
         foreach (var card in cards)
         {
             Cards.Add(card);
-            width = Math.Max(width, card.X + KlondikeLayout.CardWidth);
-            height = Math.Max(height, card.Y + KlondikeLayout.CardHeight);
+            width = Math.Max(width, card.X + CardMetrics.CardWidth);
+            height = Math.Max(height, card.Y + CardMetrics.CardHeight);
         }
 
         Width = width;
